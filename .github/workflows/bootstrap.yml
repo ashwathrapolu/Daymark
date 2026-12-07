@@ -24,6 +24,7 @@ jobs:
           set -euo pipefail
           if [ -f ".daymark-bootstrap.tar.xz.b64" ]; then
             base64 --decode .daymark-bootstrap.tar.xz.b64 | tar -xJf -
+            rm -f DaymarkSync/.github/workflows/build.yml
             cp -a DaymarkSync/. .
             rm -rf DaymarkSync .daymark-bootstrap.tar.xz.b64
             git config user.name "github-actions[bot]"
