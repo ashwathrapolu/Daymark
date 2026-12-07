@@ -81,7 +81,7 @@ class DaymarkStore(context: Context) {
             if (key in setOf("id", "kind", "revision", "updatedAt")) continue
             val left = after.opt(key)
             val right = before?.opt(key)
-            if (before == null || JSONObject.valueToString(left) != JSONObject.valueToString(right)) {
+            if (before == null || left?.toString() != right?.toString()) {
                 patch.put(key, left)
             }
         }
