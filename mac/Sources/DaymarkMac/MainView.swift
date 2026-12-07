@@ -124,7 +124,7 @@ struct MainView: View {
                         Image(systemName: store.syncStatus == "Synced" ? "checkmark.icloud" : "icloud.slash")
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(store.syncStatus == "Synced" ? .secondary : .orange)
+                    .foregroundStyle(store.syncStatus == "Synced" ? Color.secondary : Color.orange)
                     .help(store.syncStatus)
                 }
                 .padding(.horizontal, 28).padding(.vertical, 15)
