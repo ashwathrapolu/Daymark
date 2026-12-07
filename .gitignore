@@ -1,0 +1,12 @@
+.DS_Store
+.gradle/
+**/build/
+**/.build/
+*.iml
+.idea/
+local.properties
+dist/
+__pycache__/
+*.pyc
+*.db
+*.sqlite3
