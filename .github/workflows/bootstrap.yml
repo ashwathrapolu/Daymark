@@ -1,0 +1,81 @@
+name: Import and build Daymark
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".daymark-bootstrap.tar.xz.b64"
+      - ".github/workflows/bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Import complete source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f ".daymark-bootstrap.tar.xz.b64" ]; then
+            base64 --decode .daymark-bootstrap.tar.xz.b64 | tar -xJf -
+            cp -a DaymarkSync/. .
+            rm -rf DaymarkSync .daymark-bootstrap.tar.xz.b64
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Import Daymark macOS, Android and sync-server source"
+              git push origin HEAD:main
+            fi
+          fi
+      - name: Verify sync service
+        run: python3 -m unittest discover -s tests -v
+
+  android:
+    needs: import-source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build Android debug APK
+        working-directory: android
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Daymark-Android-Debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  macos:
+    needs: import-source
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build macOS app
+        run: bash scripts/build-mac.sh
+      - name: Package app
+        run: ditto -c -k --sequesterRsrc --keepParent dist/Daymark.app dist/Daymark-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Daymark-macOS-App
+          path: dist/Daymark-macOS.zip
+          if-no-files-found: error
